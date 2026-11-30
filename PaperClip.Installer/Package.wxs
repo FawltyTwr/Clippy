@@ -1,0 +1,101 @@
+﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
+     xmlns:netfx="http://wixtoolset.org/schemas/v4/wxs/netfx">
+
+  <Package Name="PaperClip Desktop Assistant"
+           Manufacturer="FawltyTwr"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="D4B82E91-7C3F-4A16-9E52-8810F4C6A907"
+           Scope="perMachine">
+
+    <SummaryInformation Description="PaperClip Desktop Assistant Setup"
+                        Manufacturer="FawltyTwr"
+                        Comments="Copyright (c) 2026 FawltyTwr. Licensed under GNU GPLv3." />
+
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+
+    <!-- Verify Microsoft .NET 10.0 Windows Desktop Runtime (x64) is installed -->
+    <netfx:DotNetCompatibilityCheck Property="DOTNETDESKTOP10CHECK"
+                                    RuntimeType="desktop"
+                                    Platform="x64"
+                                    Version="10.0.0"
+                                    RollForward="major" />
+
+    <Launch Condition="Installed OR DOTNETDESKTOP10CHECK = &quot;0&quot;"
+            Message="PaperClip Desktop Assistant requires the Microsoft .NET 10.0 Desktop Runtime (x64).&#13;&#10;&#13;&#10;Please download and install it from:&#13;&#10;https://dotnet.microsoft.com/download/dotnet/10.0&#13;&#10;&#13;&#10;Then run Setup again." />
+
+    <!-- Pack the lightweight application inside one single standalone PaperClipSetup.msi file -->
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="ClippyAppIcon.ico" SourceFile="..\..\PaperClip\Assets\clippy.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ClippyAppIcon.ico" />
+    <Property Id="ARPCOMMENTS" Value="Copyright (c) 2026 FawltyTwr. Licensed under GNU GPLv3. Provided AS IS for entertainment." />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="PaperClip" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
+
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="MainExecutableComponent">
+        <File Id="PaperClipExe"
+              Source="$(var.PublishDir)\PaperClip.exe"
+              KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut"
+                    Directory="ProgramMenuFolder"
+                    Name="PaperClip Desktop Assistant"
+                    Description="Launch PaperClip Desktop Assistant"
+                    WorkingDirectory="INSTALLFOLDER"
+                    Icon="ClippyAppIcon.ico"
+                    Advertise="yes" />
+          <Shortcut Id="DesktopShortcut"
+                    Directory="DesktopFolder"
+                    Name="PaperClip Desktop Assistant"
+                    Description="Launch PaperClip Desktop Assistant"
+                    WorkingDirectory="INSTALLFOLDER"
+                    Icon="ClippyAppIcon.ico"
+                    Advertise="yes" />
+        </File>
+      </Component>
+
+      <Files Include="$(var.PublishDir)\**">
+        <Exclude Files="$(var.PublishDir)\PaperClip.exe" />
+        <Exclude Files="$(var.PublishDir)\*.pdb" />
+      </Files>
+    </ComponentGroup>
+
+    <Feature Id="MainFeature"
+             Title="PaperClip Desktop Assistant"
+             Description="Lightweight .NET 10 Windows desktop overlay application"
+             Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+    </Feature>
+
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="..\License.rtf" />
+
+    <!-- Defaulted to Checked ("1"): "Launch PaperClip Desktop Assistant" checkbox on final Finish screen -->
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch PaperClip Desktop Assistant" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+
+    <CustomAction Id="LaunchInstalledPaperClip"
+                  FileRef="PaperClipExe"
+                  ExeCommand=""
+                  Impersonate="yes"
+                  Return="asyncNoWait" />
+
+    <UI>
+      <ui:WixUI Id="WixUI_InstallDir" />
+      <UIRef Id="WixUI_ErrorProgressText" />
+      <Publish Dialog="ExitDialog"
+               Control="Finish"
+               Event="DoAction"
+               Value="LaunchInstalledPaperClip"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 and NOT Installed" />
+    </UI>
+
+  </Package>
+</Wix>

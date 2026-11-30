@@ -1,0 +1,33 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <CopyBuildOutputToOutputDirectory>false</CopyBuildOutputToOutputDirectory>
+    <CopyOutputSymbolsToOutputDirectory>false</CopyOutputSymbolsToOutputDirectory>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <PublishStageDir>$(MSBuildThisFileDirectory)obj\MsiPublish\win-x64</PublishStageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="Package.wxs" />
+    <None Include="License.rtf" />
+  </ItemGroup>
+
+  <!-- Override CoreCompile so no dummy .dll is needed; building this project builds PaperClipSetup.msi! -->
+  <Target Name="CoreCompile" />
+  <Target Name="CreateManifestResourceNames" />
+
+  <Target Name="BuildSingleFileMsi" AfterTargets="Build">
+    <Message Importance="High" Text="Publishing framework-dependent win-x64 PaperClip payload..." Condition="'$(SkipPayloadPublish)' != 'true'" />
+    <Exec Command="dotnet publish &quot;$(MSBuildThisFileDirectory)..\PaperClip\PaperClip.csproj&quot; -c Release -r win-x64 --self-contained false -p:PublishSingleFile=false -o &quot;$(PublishStageDir)&quot; --nologo"
+          Condition="'$(SkipPayloadPublish)' != 'true'" />
+
+    <Message Importance="High" Text="Building single-file PaperClipSetup.msi installer..." />
+    <Exec Command="dotnet build &quot;$(MSBuildThisFileDirectory)WixBuild\MsiPackage.wixproj&quot; -c $(Configuration) --nologo" />
+  </Target>
+
+</Project>

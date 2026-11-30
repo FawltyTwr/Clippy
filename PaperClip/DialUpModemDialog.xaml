@@ -1,0 +1,225 @@
+﻿<Window x:Class="PaperClip.DialUpModemDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:PaperClip"
+        Title="Connecting to AltaVista '98"
+        Width="446"
+        Height="314"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        Topmost="True"
+        ShowActivated="False"
+        Background="#C0C0C0"
+        KeyDown="Window_KeyDown"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <!-- Classic Windows 95 3D raised outer window frame -->
+    <Border Background="#C0C0C0"
+            BorderBrush="#404040"
+            BorderThickness="0,0,2,2">
+        <Border BorderBrush="#FFFFFF"
+                BorderThickness="2,2,0,0">
+            <Border BorderBrush="#808080"
+                    BorderThickness="0,0,1,1"
+                    Padding="3">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="24" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Win95 gradient title bar (draggable) -->
+                    <Border Grid.Row="0"
+                            MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#000080" Offset="0.0" />
+                                <GradientStop Color="#1084D0" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Grid Margin="6,0,3,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock x:Name="TitleBarText"
+                                       Grid.Column="0"
+                                       VerticalAlignment="Center"
+                                       FontFamily="Tahoma, Segoe UI"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       Foreground="#FFFFFF"
+                                       Text="Connecting to AltaVista &amp; Encarta '98 (56k V.90)" />
+
+                            <!-- Classic Win95 [X] close button -->
+                            <Button Grid.Column="1"
+                                    Width="18"
+                                    Height="16"
+                                    VerticalAlignment="Center"
+                                    Background="#C0C0C0"
+                                    BorderBrush="#404040"
+                                    BorderThickness="1"
+                                    FontFamily="Marlett, Consolas"
+                                    FontSize="10"
+                                    FontWeight="Bold"
+                                    Foreground="#000000"
+                                    Cursor="Hand"
+                                    Content="✕"
+                                    Click="HangUpButton_Click" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Dialog client area -->
+                    <Grid Grid.Row="1" Margin="12,10,12,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="86" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Animated 56k Sportster Modem + Phone Cord + Wireframe Globe -->
+                        <Border Grid.Row="0"
+                                Background="#D4D0C8"
+                                BorderBrush="#808080"
+                                BorderThickness="1"
+                                Margin="0,0,0,10">
+                            <local:ModemIllustrationCanvas x:Name="ModemCanvas" />
+                        </Border>
+
+                        <!-- Status & Speed readout -->
+                        <Grid Grid.Row="1" Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="68" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0"
+                                       Grid.Column="0"
+                                       FontFamily="Tahoma, Segoe UI"
+                                       FontSize="11.5"
+                                       Foreground="#000000"
+                                       Margin="0,0,0,5"
+                                       Text="Status:" />
+
+                            <Border Grid.Row="0"
+                                    Grid.Column="1"
+                                    Background="#FFFFFF"
+                                    BorderBrush="#808080"
+                                    BorderThickness="1"
+                                    Padding="6,3,6,3"
+                                    Margin="0,0,0,5">
+                                <TextBlock x:Name="StatusLineText"
+                                           FontFamily="Tahoma, Segoe UI"
+                                           FontSize="11.5"
+                                           Foreground="#000000"
+                                           TextTrimming="CharacterEllipsis"
+                                           Text="Dialing 0845-1997-CLIPPY..." />
+                            </Border>
+
+                            <TextBlock Grid.Row="1"
+                                       Grid.Column="0"
+                                       FontFamily="Tahoma, Segoe UI"
+                                       FontSize="11.5"
+                                       Foreground="#000000"
+                                       Text="Line Speed:" />
+
+                            <TextBlock x:Name="BaudRateText"
+                                       Grid.Row="1"
+                                       Grid.Column="1"
+                                       FontFamily="Consolas, Tahoma"
+                                       FontSize="11.5"
+                                       Foreground="#000080"
+                                       Text="Negotiating 28,800 bps (V.90 / X2)..." />
+                        </Grid>
+
+                        <!-- Win95 Sunken Segmented Progress Bar (crawls right to 99%!) -->
+                        <Grid Grid.Row="2" Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="46" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0"
+                                    Height="20"
+                                    Background="#FFFFFF"
+                                    BorderBrush="#808080"
+                                    BorderThickness="1"
+                                    Padding="2">
+                                <Grid x:Name="ProgressTrackGrid">
+                                    <Border x:Name="ProgressFillBar"
+                                            HorizontalAlignment="Left"
+                                            Width="0"
+                                            Background="#000080" />
+                                </Grid>
+                            </Border>
+
+                            <TextBlock x:Name="PercentText"
+                                       Grid.Column="1"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center"
+                                       FontFamily="Tahoma, Consolas"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       Foreground="#000000"
+                                       Text="0%" />
+                        </Grid>
+
+                        <!-- Kitchen Landline Error Banner (hidden until 99% abort!) -->
+                        <Border x:Name="DisconnectAlertBorder"
+                                Grid.Row="3"
+                                Visibility="Collapsed"
+                                Background="#FFF3CD"
+                                BorderBrush="#B71C1C"
+                                BorderThickness="1.5"
+                                Padding="8,5,8,5"
+                                Margin="0,0,0,6">
+                            <TextBlock x:Name="DisconnectAlertText"
+                                       FontFamily="Tahoma, Segoe UI"
+                                       FontSize="11.5"
+                                       FontWeight="Bold"
+                                       Foreground="#B71C1C"
+                                       TextWrapping="Wrap"
+                                       Text="ERROR 678 — CARRIER LOST AT 99%: Somebody downstairs picked up the kitchen landline!" />
+                        </Border>
+
+                        <!-- Bottom footer + Win95 beveled Hang Up button -->
+                        <Grid Grid.Row="4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0"
+                                       VerticalAlignment="Center"
+                                       FontFamily="Tahoma, Segoe UI"
+                                       FontSize="10.5"
+                                       Foreground="#4A4A4A"
+                                       Text="90s nostalgia simulation — zero network activity." />
+
+                            <Button x:Name="HangUpButton"
+                                    Grid.Column="1"
+                                    Width="92"
+                                    Height="25"
+                                    Background="#C0C0C0"
+                                    BorderBrush="#404040"
+                                    BorderThickness="1"
+                                    FontFamily="Tahoma, Segoe UI"
+                                    FontSize="11.5"
+                                    Foreground="#000000"
+                                    Cursor="Hand"
+                                    Content="Hang Up"
+                                    Click="HangUpButton_Click" />
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Border>
+    </Border>
+</Window>

@@ -1,0 +1,231 @@
+﻿<Window x:Class="PaperClip.DefragWorkdayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:PaperClip"
+        Title="Defragmenting Drive W: (YOUR WORKDAY)"
+        Width="492"
+        Height="378"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        Topmost="True"
+        ShowActivated="False"
+        Background="#C0C0C0"
+        KeyDown="Window_KeyDown"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <!-- Classic Windows 98 3D raised outer frame -->
+    <Border Background="#C0C0C0"
+            BorderBrush="#404040"
+            BorderThickness="0,0,2,2">
+        <Border BorderBrush="#FFFFFF"
+                BorderThickness="2,2,0,0">
+            <Border BorderBrush="#808080"
+                    BorderThickness="0,0,1,1"
+                    Padding="3">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="24" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Win98 gradient title bar -->
+                    <Border Grid.Row="0"
+                            MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#000080" Offset="0.0" />
+                                <GradientStop Color="#1084D0" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Grid Margin="6,0,3,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0"
+                                       VerticalAlignment="Center"
+                                       FontFamily="Tahoma, Segoe UI"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       Foreground="#FFFFFF"
+                                       Text="Defragmenting Drive W: (YOUR WORKDAY) — Windows 98" />
+
+                            <Button Grid.Column="1"
+                                    Width="18"
+                                    Height="16"
+                                    VerticalAlignment="Center"
+                                    Background="#C0C0C0"
+                                    BorderBrush="#404040"
+                                    BorderThickness="1"
+                                    FontFamily="Marlett, Consolas"
+                                    FontSize="10"
+                                    FontWeight="Bold"
+                                    Foreground="#000000"
+                                    Cursor="Hand"
+                                    Content="✕"
+                                    Click="StopButton_Click" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Client area -->
+                    <Grid Grid.Row="1" Margin="10,8,10,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="162" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Sunken white cluster-map viewport -->
+                        <Border Grid.Row="0"
+                                Background="#FFFFFF"
+                                BorderBrush="#808080"
+                                BorderThickness="1.5"
+                                Padding="6,5,6,5"
+                                Margin="0,0,0,8">
+                            <local:DefragClusterCanvas x:Name="ClusterGridCanvas" />
+                        </Border>
+
+                        <!-- Classic Win98 Status & Segmented Progress Group -->
+                        <Border Grid.Row="1"
+                                BorderBrush="#808080"
+                                BorderThickness="1"
+                                Padding="8,6,8,6"
+                                Margin="0,0,0,8">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="0" Margin="0,0,0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock x:Name="ClusterActionText"
+                                               Grid.Column="0"
+                                               FontFamily="Tahoma, Segoe UI"
+                                               FontSize="11.5"
+                                               Foreground="#000000"
+                                               TextTrimming="CharacterEllipsis"
+                                               Text="Moving cluster #1,042 (Unread Email) -> Contiguous Procrastination..." />
+
+                                    <TextBlock x:Name="DefragPercentText"
+                                               Grid.Column="1"
+                                               Margin="10,0,0,0"
+                                               FontFamily="Tahoma, Consolas"
+                                               FontSize="11.5"
+                                               FontWeight="Bold"
+                                               Foreground="#000080"
+                                               Text="0% Complete" />
+                                </Grid>
+
+                                <Border Grid.Row="1"
+                                        Height="18"
+                                        Background="#FFFFFF"
+                                        BorderBrush="#808080"
+                                        BorderThickness="1"
+                                        Padding="2">
+                                    <Grid x:Name="DefragTrackGrid">
+                                        <Border x:Name="DefragFillBar"
+                                                HorizontalAlignment="Left"
+                                                Width="0"
+                                                Background="#000080" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- Cluster Legend Box -->
+                        <Border Grid.Row="2"
+                                BorderBrush="#808080"
+                                BorderThickness="1"
+                                Padding="8,6,8,6"
+                                Margin="0,0,0,8">
+                            <UniformGrid Columns="2" Rows="3">
+                                <StackPanel Orientation="Horizontal" Margin="0,1,6,1">
+                                    <Border Width="11" Height="11" Background="#00C8D8" BorderBrush="#000000" BorderThickness="1" Margin="0,0,6,0" />
+                                    <TextBlock FontFamily="Tahoma, Segoe UI" FontSize="11" Foreground="#000000" Text="Tea &amp; Biscuit Breaks" />
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,1,0,1">
+                                    <Border Width="11" Height="11" Background="#E53935" BorderBrush="#000000" BorderThickness="1" Margin="0,0,6,0" />
+                                    <TextBlock FontFamily="Tahoma, Segoe UI" FontSize="11" Foreground="#000000" Text="Unread Emails (Fragmented)" />
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,1,6,1">
+                                    <Border Width="11" Height="11" Background="#FDD835" BorderBrush="#000000" BorderThickness="1" Margin="0,0,6,0" />
+                                    <TextBlock FontFamily="Tahoma, Segoe UI" FontSize="11" Foreground="#000000" Text="Staring Blankly at Monitor" />
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,1,0,1">
+                                    <Border Width="11" Height="11" Background="#43A047" BorderBrush="#000000" BorderThickness="1" Margin="0,0,6,0" />
+                                    <TextBlock FontFamily="Tahoma, Segoe UI" FontSize="11" Foreground="#000000" Text="Stack Overflow Copy-Paste" />
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,1,6,1">
+                                    <Border Width="11" Height="11" Background="#1E40AF" BorderBrush="#000000" BorderThickness="1" Margin="0,0,6,0" />
+                                    <TextBlock FontFamily="Tahoma, Segoe UI" FontSize="11" Foreground="#000000" Text="Actual Work (2 Clusters)" />
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,1,0,1">
+                                    <Border Width="11" Height="11" Background="#FF00FF" BorderBrush="#000000" BorderThickness="1" Margin="0,0,6,0" />
+                                    <TextBlock FontFamily="Tahoma, Segoe UI" FontSize="11" Foreground="#000000" Text="Currently Shuffling One-by-One" />
+                                </StackPanel>
+                            </UniformGrid>
+                        </Border>
+
+                        <!-- Footer & Buttons -->
+                        <Grid Grid.Row="3" VerticalAlignment="Bottom">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock x:Name="RestartNoticeText"
+                                       Grid.Column="0"
+                                       VerticalAlignment="Center"
+                                       FontFamily="Tahoma, Segoe UI"
+                                       FontSize="10.5"
+                                       Foreground="#4A4A4A"
+                                       Text="90s nostalgia gag — zero disk I/O performed." />
+
+                            <Button x:Name="PauseButton"
+                                    Grid.Column="1"
+                                    Width="82"
+                                    Height="24"
+                                    Margin="0,0,8,0"
+                                    Background="#C0C0C0"
+                                    BorderBrush="#404040"
+                                    BorderThickness="1"
+                                    FontFamily="Tahoma, Segoe UI"
+                                    FontSize="11.5"
+                                    Foreground="#000000"
+                                    Cursor="Hand"
+                                    Content="Pause"
+                                    Click="PauseButton_Click" />
+
+                            <Button x:Name="StopButton"
+                                    Grid.Column="2"
+                                    Width="82"
+                                    Height="24"
+                                    Background="#C0C0C0"
+                                    BorderBrush="#404040"
+                                    BorderThickness="1"
+                                    FontFamily="Tahoma, Segoe UI"
+                                    FontSize="11.5"
+                                    Foreground="#000000"
+                                    Cursor="Hand"
+                                    Content="Stop"
+                                    Click="StopButton_Click" />
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Border>
+    </Border>
+</Window>

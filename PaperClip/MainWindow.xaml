@@ -1,0 +1,100 @@
+﻿<Window x:Class="PaperClip.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:PaperClip"
+        Title="PaperClip Desktop Assistant"
+        Width="290"
+        Height="490"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="{x:Null}"
+        Topmost="True"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False">
+    <Grid Background="{x:Null}">
+        <!-- Classic pale-yellow Office 97 Speech Bubble positioned directly above Clippy -->
+        <local:SpeechBubbleControl x:Name="SpeechBubble"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Bottom"
+                                   Margin="16,0,0,196"
+                                   Visibility="Collapsed" />
+
+        <!-- Clippy vector character rig (clicks outside his silhouette pass straight through to desktop!) -->
+        <local:ClippyCanvas x:Name="ClippyRig"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Bottom"
+                            Margin="34,0,0,4"
+                            Cursor="SizeAll"
+                            MouseLeftButtonDown="ClippyRig_MouseLeftButtonDown"
+                            MouseMove="ClippyRig_MouseMove"
+                            MouseLeftButtonUp="ClippyRig_MouseLeftButtonUp">
+            <local:ClippyCanvas.ContextMenu>
+                <ContextMenu>
+                    <MenuItem x:Name="TriggerAnnoyanceMenu"
+                              Header="Trigger Annoyance Now" />
+                    <MenuItem Header="Trigger Random Corner Fidget"
+                              Click="TriggerRandomFidgetMenuItem_Click" />
+                    <MenuItem Header="Wipe Screen Overlay Clean"
+                              Click="WipeGraffitiMenuItem_Click" />
+                    <Separator />
+                    <MenuItem x:Name="EnabledAnnoyancesMenu"
+                              Header="Enabled Annoyances" />
+                    <MenuItem Header="Annoyance Frequency">
+                        <MenuItem x:Name="FreqFastMenu"
+                                  Header="Relentless (Every 10s)"
+                                  IsCheckable="True"
+                                  Click="FreqFastMenu_Click" />
+                        <MenuItem x:Name="FreqClassicMenu"
+                                  Header="Classic Office 97 (Every 25s)"
+                                  IsCheckable="True"
+                                  Click="FreqClassicMenu_Click" />
+                        <MenuItem x:Name="FreqChillMenu"
+                                  Header="Polite-ish (Every 60s)"
+                                  IsCheckable="True"
+                                  Click="FreqChillMenu_Click" />
+                        <MenuItem x:Name="FreqRareMenu"
+                                  Header="Occasional Ambush (Every 3m)"
+                                  IsCheckable="True"
+                                  Click="FreqRareMenu_Click" />
+                    </MenuItem>
+                    <Separator />
+                    <MenuItem x:Name="EnableAmbientHabitsMenu"
+                              Header="Silent Corner Fidgets"
+                              IsCheckable="True"
+                              Click="EnableAmbientHabitsMenu_Click" />
+                    <MenuItem x:Name="PaperSheetMenu"
+                              Header="Show Yellow Notepad Sheet"
+                              IsCheckable="True"
+                              Click="PaperSheetMenu_Click" />
+                    <MenuItem x:Name="MuteMenu"
+                              Header="Mute Sound Effects"
+                              IsCheckable="True"
+                              Click="MuteMenu_Click" />
+                    <MenuItem x:Name="SnoringSoundMenu"
+                              Header="Play Snoring Sound"
+                              IsCheckable="True"
+                              Click="SnoringSoundMenu_Click" />
+                    <MenuItem x:Name="LaunchWithWindowsMenu"
+                              Header="Launch with Windows"
+                              IsCheckable="True"
+                              Click="LaunchWithWindowsMenu_Click" />
+                    <MenuItem x:Name="AutoUpdateCheckMenu"
+                              Header="Check for Updates Automatically"
+                              IsCheckable="True"
+                              Click="AutoUpdateCheckMenu_Click" />
+                    <MenuItem Header="Summon Back to Corner"
+                              Click="ResetPositionMenuItem_Click" />
+                    <MenuItem Header="Get Latest Version"
+                              Click="GetLatestVersionMenuItem_Click" />
+                    <MenuItem x:Name="VersionInfoMenu"
+                              Header="PaperClip"
+                              IsEnabled="False" />
+                    <Separator />
+                    <MenuItem Header="Exit PaperClip"
+                              Click="ExitMenuItem_Click" />
+                </ContextMenu>
+            </local:ClippyCanvas.ContextMenu>
+        </local:ClippyCanvas>
+    </Grid>
+</Window>

@@ -1,0 +1,210 @@
+﻿<UserControl x:Class="PaperClip.SpeechBubbleControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="236"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
+    <UserControl.Resources>
+        <RadialGradientBrush x:Key="Office97BlueBulletBrush"
+                             Center="0.35,0.35"
+                             GradientOrigin="0.28,0.28"
+                             RadiusX="0.65"
+                             RadiusY="0.65">
+            <GradientStop Color="#FFFFFF" Offset="0.0" />
+            <GradientStop Color="#5B92FF" Offset="0.28" />
+            <GradientStop Color="#1642A8" Offset="0.72" />
+            <GradientStop Color="#091C52" Offset="1.0" />
+        </RadialGradientBrush>
+
+        <Style x:Key="Office97OptionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="4,3,4,3" />
+            <Setter Property="Margin" Value="0,1,0,3" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="RowBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="3"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RowBorder" Property="Background" Value="#FFF099" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="RowBorder" Property="Background" Value="#F5E076" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Office97CancelButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#FFFFCC" />
+            <Setter Property="BorderBrush" Value="#9E9A6E" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="#000000" />
+            <Setter Property="FontFamily" Value="Tahoma" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MinWidth" Value="78" />
+            <Setter Property="Padding" Value="14,3,14,3" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="2"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="#FFF4A8" />
+                                <Setter TargetName="BtnBorder" Property="BorderBrush" Value="#5C5838" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="#EFE28C" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- Main pale-yellow Office 97 speech bubble card -->
+        <Border Background="#FFFFCC"
+                BorderBrush="#000000"
+                BorderThickness="1"
+                CornerRadius="9"
+                Padding="12,10,12,10">
+            <StackPanel>
+                <TextBlock x:Name="ObservationText"
+                           FontFamily="Tahoma"
+                           FontSize="12"
+                           Foreground="#000000"
+                           TextWrapping="Wrap"
+                           LineHeight="16"
+                           Text="I can see you're very busy right now." />
+
+                <TextBlock x:Name="QuestionText"
+                           Margin="0,10,0,7"
+                           FontFamily="Tahoma"
+                           FontSize="12"
+                           Foreground="#000000"
+                           TextWrapping="Wrap"
+                           Text="Can I be of any assistance?" />
+
+                <StackPanel x:Name="OptionsPanel" Margin="2,0,0,2">
+                    <Button x:Name="Option1Button"
+                            Style="{StaticResource Office97OptionButtonStyle}"
+                            Click="Option1Button_Click">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Ellipse Grid.Column="0"
+                                     Width="9"
+                                     Height="9"
+                                     Margin="0,3,8,0"
+                                     VerticalAlignment="Top"
+                                     Fill="{StaticResource Office97BlueBulletBrush}" />
+                            <TextBlock x:Name="Option1Text"
+                                       Grid.Column="1"
+                                       FontFamily="Tahoma"
+                                       FontSize="12"
+                                       Foreground="#000000"
+                                       TextWrapping="Wrap"
+                                       LineHeight="15"
+                                       Text="Yes, please interrupt my workflow with assistance" />
+                        </Grid>
+                    </Button>
+
+                    <Button x:Name="Option2Button"
+                            Style="{StaticResource Office97OptionButtonStyle}"
+                            Click="Option2Button_Click">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Ellipse Grid.Column="0"
+                                     Width="9"
+                                     Height="9"
+                                     Margin="0,3,8,0"
+                                     VerticalAlignment="Top"
+                                     Fill="{StaticResource Office97BlueBulletBrush}" />
+                            <TextBlock x:Name="Option2Text"
+                                       Grid.Column="1"
+                                       FontFamily="Tahoma"
+                                       FontSize="12"
+                                       Foreground="#000000"
+                                       TextWrapping="Wrap"
+                                       LineHeight="15"
+                                       Text="Just let me keep working without help" />
+                        </Grid>
+                    </Button>
+                </StackPanel>
+
+                <!-- Optional interactive "Ask Clippy Anything" input box -->
+                <StackPanel x:Name="AskInputPanel"
+                            Margin="0,6,0,2"
+                            Visibility="Collapsed">
+                    <TextBox x:Name="AskInputBox"
+                             Height="24"
+                             Padding="4,2,4,2"
+                             FontFamily="Tahoma"
+                             FontSize="12"
+                             Background="#FFFFFF"
+                             Foreground="#000000"
+                             BorderBrush="#7F7B58"
+                             BorderThickness="1"
+                             VerticalContentAlignment="Center"
+                             KeyDown="AskInputBox_KeyDown" />
+                    <Button x:Name="AskSubmitButton"
+                            Margin="0,6,0,0"
+                            HorizontalAlignment="Right"
+                            Style="{StaticResource Office97CancelButtonStyle}"
+                            Content="Ask Clippy!"
+                            Click="AskSubmitButton_Click" />
+                </StackPanel>
+
+                <Border x:Name="BottomDivider"
+                        Height="1"
+                        Margin="0,7,0,8"
+                        Background="#DED89C" />
+
+                <Button x:Name="CancelButton"
+                        HorizontalAlignment="Center"
+                        Style="{StaticResource Office97CancelButtonStyle}"
+                        Content="Cancel"
+                        Click="CancelButton_Click" />
+            </StackPanel>
+        </Border>
+
+        <!-- Seamless pointed tail overlapping bottom border (pointing down-right toward Clippy's head) -->
+        <Canvas Height="17"
+                Margin="56,-1,0,0"
+                HorizontalAlignment="Left"
+                Width="24"
+                Panel.ZIndex="2">
+            <Polygon Points="0,0 16,0 16,16"
+                     Fill="#FFFFCC" />
+            <Polyline Points="0,0 16,16 16,0"
+                      Stroke="#000000"
+                      StrokeThickness="1"
+                      StrokeLineJoin="Miter" />
+        </Canvas>
+    </StackPanel>
+</UserControl>

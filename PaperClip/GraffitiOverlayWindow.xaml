@@ -1,0 +1,18 @@
+﻿<Window x:Class="PaperClip.GraffitiOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:PaperClip"
+        Title="Clippy Graffiti Layer"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="{x:Null}"
+        Topmost="True"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Focusable="False"
+        IsHitTestVisible="False">
+    <Grid Background="{x:Null}">
+        <local:GraffitiCanvas x:Name="PaintSurface" />
+    </Grid>
+</Window>
