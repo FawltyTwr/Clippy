@@ -1,0 +1,28 @@
+﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Fragment>
+    <PackageGroup Id="DotNet10DesktopRedist">
+      <ExePackage Id="DotNet10DesktopRuntimeX64"
+                  DisplayName="Microsoft .NET 10.0 Desktop Runtime (x64)"
+                  Cache="remove"
+                  PerMachine="yes"
+                  Permanent="yes"
+                  Vital="yes"
+                  Protocol="burn"
+                  DetectCondition="DotNet10DesktopVersion &gt;= v10.0.0"
+                  InstallArguments="/install /quiet /norestart"
+                  RepairArguments="/repair /quiet /norestart"
+                  UninstallArguments="/uninstall /quiet /norestart">
+        <ExePackagePayload Name="windowsdesktop-runtime-10.0.15-win-x64.exe"
+                           ProductName="Microsoft Windows Desktop Runtime 10.0.15 (x64)"
+                           Description="Microsoft Windows Desktop Runtime 10.0.15 (x64)"
+                           DownloadUrl="https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.15/windowsdesktop-runtime-10.0.15-win-x64.exe"
+                           Hash="F838960962172F1A769C49FA600E6F60F56F8D08A28E3CB878890FFC2E3A7A2E1B65697588E23EFA767B8B8E8523EC01F55E875120507DDE16D9A0869102DAB3"
+                           Size="60066584"
+                           Version="10.0.15.50000" />
+        <ExitCode Value="0" Behavior="success" />
+        <ExitCode Value="1638" Behavior="success" />
+        <ExitCode Value="3010" Behavior="scheduleReboot" />
+      </ExePackage>
+    </PackageGroup>
+  </Fragment>
+</Wix>

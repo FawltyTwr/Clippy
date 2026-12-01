@@ -2,7 +2,7 @@
 .SYNOPSIS
     Bumps PaperClip's version, verifies a clean Release build, commits changes to main,
     creates a vX.Y.Z release tag, and pushes to GitHub so GitHub Actions builds and publishes
-    a brand-new PaperClipSetup.msi automatically.
+    a brand-new PaperClipSetup.exe automatically.
 
 .PARAMETER Message
     Optional short summary of what's new in this release (included in the commit & tag message).
@@ -38,7 +38,7 @@ try {
     }
 
     # 1. Confirm we are on main
-    $branch = (& git rev-parse --abbrev-ref HEAD).Trim()
+    $branch = ((& git rev-parse --abbrev-ref HEAD) -join '').Trim()
     if ($LASTEXITCODE -ne 0 -or $branch -ne 'main') {
         throw "Expected to be on branch 'main', but currently on '$branch'. Switch to main first."
     }
@@ -72,7 +72,7 @@ try {
     }
 
     $tagName = "v$newThreePart"
-    $existingTag = (& git tag -l $tagName).Trim()
+    $existingTag = ((& git tag -l $tagName) -join '').Trim()
     if (-not [string]::IsNullOrWhiteSpace($existingTag)) {
         throw "Git tag '$tagName' already exists! Pass a higher -Version (e.g. -Version 1.0.40)."
     }
@@ -117,10 +117,26 @@ try {
     Write-Host ""
     Write-Host "============================================================" -ForegroundColor Green
     Write-Host " RELEASE $tagName PUSHED TO GITHUB!" -ForegroundColor Green
-    Write-Host " GitHub Actions is now building PaperClipSetup.msi (~2 min)." -ForegroundColor Green
+    Write-Host " GitHub Actions is now building PaperClipSetup.exe (~2 min)." -ForegroundColor Green
     Write-Host " Actions  : https://github.com/FawltyTwr/Clippy/actions" -ForegroundColor Green
     Write-Host " Releases : https://github.com/FawltyTwr/Clippy/releases/latest" -ForegroundColor Green
     Write-Host "============================================================" -ForegroundColor Green
+
+    if ([Environment]::UserInteractive -and ([Environment]::GetCommandLineArgs() -match '^-([Ff]|[Ff]ile)$')) {
+        Write-Host ""
+        $null = Read-Host "Press Enter to close"
+    }
+}
+catch {
+    Write-Host ""
+    Write-Host "============================================================" -ForegroundColor Red
+    Write-Host " PUBLISH FAILED: $($_.Exception.Message)" -ForegroundColor Red
+    Write-Host "============================================================" -ForegroundColor Red
+    if ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
+        Write-Host ""
+        $null = Read-Host "Press Enter to close"
+    }
+    exit 1
 }
 finally {
     Pop-Location

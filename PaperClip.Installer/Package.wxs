@@ -23,7 +23,7 @@
                                     RollForward="major" />
 
     <Launch Condition="Installed OR DOTNETDESKTOP10CHECK = &quot;0&quot;"
-            Message="PaperClip Desktop Assistant requires the Microsoft .NET 10.0 Desktop Runtime (x64).&#13;&#10;&#13;&#10;Please download and install it from:&#13;&#10;https://dotnet.microsoft.com/download/dotnet/10.0&#13;&#10;&#13;&#10;Then run Setup again." />
+            Message="PaperClip Desktop Assistant requires the Microsoft .NET 10.0 Desktop Runtime (x64).&#13;&#10;&#13;&#10;Please run PaperClipSetup.exe to download and install it automatically, or download it directly from:&#13;&#10;https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe" />
 
     <!-- Pack the lightweight application inside one single standalone PaperClipSetup.msi file -->
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />

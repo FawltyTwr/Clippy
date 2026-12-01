@@ -13,11 +13,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Include="Bundle.wxs" />
+    <None Include="DotNet10DesktopPayload.wxs" />
     <None Include="Package.wxs" />
     <None Include="License.rtf" />
+    <None Include="logo.png" />
   </ItemGroup>
 
-  <!-- Override CoreCompile so no dummy .dll is needed; building this project builds PaperClipSetup.msi! -->
+  <!-- Override CoreCompile so no dummy .dll is needed; building this project builds PaperClipSetup.exe! -->
   <Target Name="CoreCompile" />
   <Target Name="CreateManifestResourceNames" />
 
@@ -26,8 +29,11 @@
     <Exec Command="dotnet publish &quot;$(MSBuildThisFileDirectory)..\PaperClip\PaperClip.csproj&quot; -c Release -r win-x64 --self-contained false -p:PublishSingleFile=false -o &quot;$(PublishStageDir)&quot; --nologo"
           Condition="'$(SkipPayloadPublish)' != 'true'" />
 
-    <Message Importance="High" Text="Building single-file PaperClipSetup.msi installer..." />
+    <Message Importance="High" Text="Building inner PaperClipPackage.msi installer..." />
     <Exec Command="dotnet build &quot;$(MSBuildThisFileDirectory)WixBuild\MsiPackage.wixproj&quot; -c $(Configuration) --nologo" />
+
+    <Message Importance="High" Text="Building PaperClipSetup.exe WiX Burn bootstrapper bundle..." />
+    <Exec Command="dotnet build &quot;$(MSBuildThisFileDirectory)BundleBuild\BundlePackage.wixproj&quot; -c $(Configuration) --nologo" />
   </Target>
 
 </Project>

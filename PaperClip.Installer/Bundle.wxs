@@ -1,0 +1,46 @@
+﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal"
+     xmlns:netfx="http://wixtoolset.org/schemas/v4/wxs/netfx">
+
+  <Bundle Name="PaperClip Desktop Assistant"
+          Manufacturer="FawltyTwr"
+          Version="$(var.ProductVersion)"
+          UpgradeCode="B8E41C63-9F2A-4D58-8C17-3A60E5D92B41"
+          Copyright="Copyright (c) 2026 FawltyTwr. Licensed under GNU GPLv3."
+          AboutUrl="https://github.com/FawltyTwr/Clippy"
+          IconSourceFile="..\..\PaperClip\Assets\clippy.ico"
+          Compressed="yes">
+
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication
+          Theme="rtfLargeLicense"
+          LicenseFile="..\License.rtf"
+          LogoFile="..\logo.png"
+          ShowVersion="yes"
+          SuppressOptionsUI="yes"
+          LaunchTarget="[ProgramFiles64Folder]PaperClip\PaperClip.exe"
+          LaunchWorkingFolder="[ProgramFiles64Folder]PaperClip" />
+    </BootstrapperApplication>
+
+    <!-- Detect whether any Microsoft .NET 10.x Windows Desktop Runtime (x64) is already installed -->
+    <netfx:DotNetCoreSearch
+        Id="SearchDotNet10DesktopX64"
+        RuntimeType="desktop"
+        Platform="x64"
+        MajorVersion="10"
+        Variable="DotNet10DesktopVersion" />
+
+    <Chain>
+      <!-- Automatically download & silently install .NET 10 Desktop Runtime (x64) ONLY when missing -->
+      <PackageGroupRef Id="DotNet10DesktopRedist" />
+
+      <!-- Install PaperClip Desktop Assistant MSI -->
+      <MsiPackage
+          Id="PaperClipMsi"
+          SourceFile="$(var.MsiPackagePath)"
+          Compressed="yes"
+          Vital="yes" />
+    </Chain>
+
+  </Bundle>
+</Wix>

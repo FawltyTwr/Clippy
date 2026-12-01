@@ -8,9 +8,11 @@ A nostalgic, wildly over-engineered, 100% harmless animated paperclip desktop co
 
 ## Download & Install
 
-1. Download the latest **`PaperClipSetup.msi`** from [**GitHub Releases**](https://github.com/FawltyTwr/Clippy/releases/latest).
-2. Requires the [.NET 10.0 Windows Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
+1. Download the latest **`PaperClipSetup.exe`** from [**GitHub Releases**](https://github.com/FawltyTwr/Clippy/releases/latest).
+2. Run **`PaperClipSetup.exe`** — the setup wizard automatically detects whether the [Microsoft .NET 10.0 Windows Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) is installed and downloads & installs it seamlessly if missing.
 3. Right-click Clippy (or the system tray icon) to trigger chaos on demand, toggle individual annoyances/categories, adjust frequency, toggle **Play Snoring Sound**, or wipe overlays clean anytime.
+
+> **Note on Windows SmartScreen:** Because PaperClip is an independent, non-commercial open-source hobby project without a paid commercial code-signing certificate yet, Windows SmartScreen may display *"Windows protected your PC"* on first launch. Click **More info → Run anyway** (or verify the release provenance below / build directly from source).
 
 ---
 
@@ -41,7 +43,7 @@ A nostalgic, wildly over-engineered, 100% harmless animated paperclip desktop co
 ### Prerequisites
 - Windows 10/11 (x64)
 - [.NET 10.0 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
-- PowerShell 7 (`pwsh`) for MSI packaging via WiX Toolset v5
+- PowerShell 7 (`pwsh`) for installer packaging via WiX Toolset v5
 
 ### Build & Run
 ```powershell
@@ -49,7 +51,7 @@ dotnet build PaperClip\PaperClip.csproj -c Debug
 dotnet run --project PaperClip\PaperClip.csproj
 ```
 
-### Publish a New MSI Release via GitHub Actions
+### Publish a New Release via GitHub Actions
 ```powershell
 # Auto-bumps version, verifies Release build, commits, tags vX.Y.Z, and pushes to GitHub
 .\Publish-Release.ps1 -Message "Your release notes"
@@ -57,12 +59,17 @@ dotnet run --project PaperClip\PaperClip.csproj
 
 ---
 
-## Code Signing Policy
+## Build Transparency & Verification
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) *(pending enrollment)*.
-- **Committers & Reviewers:** Project maintainer ([FawltyTwr](https://github.com/FawltyTwr)).
-- **Approvers:** Project maintainer ([FawltyTwr](https://github.com/FawltyTwr)).
-- **Build Environment:** Release artifacts are built transparently from tagged commits in this public repository via GitHub Actions.
+Every `PaperClipSetup.exe` release is compiled transparently from tagged commits in this public repository via [GitHub Actions](.github/workflows/release-msi.yml), accompanied by a **`PaperClipSetup.exe.sha256`** checksum and cryptographic SLSA build provenance attestation:
+
+```powershell
+# Verify SHA-256 hash in PowerShell
+Get-FileHash .\PaperClipSetup.exe -Algorithm SHA256
+
+# Verify cryptographic GitHub Actions build provenance (via GitHub CLI)
+gh attestation verify .\PaperClipSetup.exe --repo FawltyTwr/Clippy
+```
 
 ---
 

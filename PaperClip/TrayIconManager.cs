@@ -48,7 +48,7 @@ namespace PaperClip
         public event EventHandler<bool>? LaunchWithWindowsToggled;
         public event EventHandler<bool>? AutoUpdateCheckToggled;
         public event EventHandler? ResetPositionRequested;
-        public event EventHandler? GetLatestVersionRequested;
+        public event EventHandler? CheckForUpdatesRequested;
         public event EventHandler? ExitRequested;
 
         public TrayIconManager(AppSettings initialSettings, IReadOnlyList<IAnnoyanceModule> modules)
@@ -202,9 +202,9 @@ namespace PaperClip
             resetPosItem.Click += (_, _) => ResetPositionRequested?.Invoke(this, EventArgs.Empty);
             menu.Items.Add(resetPosItem);
 
-            ToolStripMenuItem getLatestItem = new ToolStripMenuItem("Get Latest Version");
-            getLatestItem.Click += (_, _) => GetLatestVersionRequested?.Invoke(this, EventArgs.Empty);
-            menu.Items.Add(getLatestItem);
+            ToolStripMenuItem checkUpdatesItem = new ToolStripMenuItem("Check for Updates");
+            checkUpdatesItem.Click += (_, _) => CheckForUpdatesRequested?.Invoke(this, EventArgs.Empty);
+            menu.Items.Add(checkUpdatesItem);
 
             Version currentVersion = UpdateChecker.GetCurrentVersion();
             ToolStripMenuItem versionInfoItem = new ToolStripMenuItem($"PaperClip v{currentVersion}") { Enabled = false };

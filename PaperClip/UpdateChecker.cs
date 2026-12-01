@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Diagnostics;
+using System.Net;
 using System.Net.Http;
 using System.Reflection;
 using System.Text.Json;
@@ -7,6 +8,29 @@ using System.Threading.Tasks;
 
 namespace PaperClip
 {
+    internal enum UpdateCheckStatus
+    {
+        UpToDate,
+        UpdateAvailable,
+        NetworkError
+    }
+
+    internal readonly struct UpdateCheckResult
+    {
+        public UpdateCheckStatus Status { get; }
+        public Version CurrentVersion { get; }
+        public Version? LatestVersion { get; }
+        public string DownloadUrl { get; }
+
+        public UpdateCheckResult(UpdateCheckStatus status, Version currentVersion, Version? latestVersion, string downloadUrl)
+        {
+            Status = status;
+            CurrentVersion = currentVersion;
+            LatestVersion = latestVersion;
+            DownloadUrl = downloadUrl;
+        }
+    }
+
     internal static class UpdateChecker
     {
         public const string ReleasesPageUrl =
@@ -34,21 +58,35 @@ namespace PaperClip
             return NormalizeThreePart(raw ?? new Version(1, 0, 0));
         }
 
-        public static async Task<Version?> CheckForNewerVersionAsync()
+        public static async Task<UpdateCheckResult> CheckReleaseAsync()
         {
+            Version current = GetCurrentVersion();
+
             try
             {
-                string json = await SharedHttpClient.GetStringAsync(LatestReleaseApiUrl).ConfigureAwait(false);
-                using JsonDocument doc = JsonDocument.Parse(json);
-                if (!doc.RootElement.TryGetProperty("tag_name", out JsonElement tagEl))
+                using HttpResponseMessage response = await SharedHttpClient.GetAsync(LatestReleaseApiUrl).ConfigureAwait(false);
+                if (response.StatusCode == HttpStatusCode.NotFound)
                 {
-                    return null;
+                    return new UpdateCheckResult(UpdateCheckStatus.UpToDate, current, current, ReleasesPageUrl);
+                }
+
+                response.EnsureSuccessStatusCode();
+                string json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+
+                using JsonDocument doc = JsonDocument.Parse(json);
+                JsonElement root = doc.RootElement;
+
+                string downloadUrl = ExtractInstallerDownloadUrl(root);
+
+                if (!root.TryGetProperty("tag_name", out JsonElement tagEl))
+                {
+                    return new UpdateCheckResult(UpdateCheckStatus.UpToDate, current, current, downloadUrl);
                 }
 
                 string? tag = tagEl.GetString()?.Trim();
                 if (string.IsNullOrEmpty(tag))
                 {
-                    return null;
+                    return new UpdateCheckResult(UpdateCheckStatus.UpToDate, current, current, downloadUrl);
                 }
 
                 if (tag.StartsWith("v", StringComparison.OrdinalIgnoreCase))
@@ -59,27 +97,79 @@ namespace PaperClip
                 if (Version.TryParse(tag, out Version? parsed))
                 {
                     Version remote = NormalizeThreePart(parsed);
-                    Version current = GetCurrentVersion();
                     if (remote > current)
                     {
-                        return remote;
+                        return new UpdateCheckResult(UpdateCheckStatus.UpdateAvailable, current, remote, downloadUrl);
                     }
+
+                    return new UpdateCheckResult(UpdateCheckStatus.UpToDate, current, remote, downloadUrl);
                 }
+
+                return new UpdateCheckResult(UpdateCheckStatus.UpToDate, current, current, downloadUrl);
             }
             catch
             {
-                // Offline, rate-limited, or no public release published yet — stay quiet and retry later.
+                return new UpdateCheckResult(UpdateCheckStatus.NetworkError, current, null, ReleasesPageUrl);
             }
-
-            return null;
         }
 
-        public static void OpenInstallerInBrowser()
+        public static void OpenDownloadInBrowser(string? targetUrl = null)
         {
-            Process.Start(new ProcessStartInfo(ReleasesPageUrl)
+            string candidate = string.IsNullOrWhiteSpace(targetUrl) ? ReleasesPageUrl : targetUrl;
+            if (!Uri.TryCreate(candidate, UriKind.Absolute, out Uri? uri) ||
+                !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+            {
+                uri = new Uri(ReleasesPageUrl);
+            }
+
+            Process.Start(new ProcessStartInfo(uri.AbsoluteUri)
             {
                 UseShellExecute = true
             });
+        }
+
+        private static string ExtractInstallerDownloadUrl(JsonElement releaseRoot)
+        {
+            if (releaseRoot.TryGetProperty("assets", out JsonElement assetsEl) &&
+                assetsEl.ValueKind == JsonValueKind.Array)
+            {
+                string? fallbackMsiUrl = null;
+                foreach (JsonElement asset in assetsEl.EnumerateArray())
+                {
+                    string? name = asset.TryGetProperty("name", out JsonElement n) ? n.GetString() : null;
+                    string? url = asset.TryGetProperty("browser_download_url", out JsonElement u) ? u.GetString() : null;
+                    if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(url))
+                    {
+                        continue;
+                    }
+
+                    if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return url;
+                    }
+
+                    if (fallbackMsiUrl == null && name.EndsWith(".msi", StringComparison.OrdinalIgnoreCase))
+                    {
+                        fallbackMsiUrl = url;
+                    }
+                }
+
+                if (!string.IsNullOrWhiteSpace(fallbackMsiUrl))
+                {
+                    return fallbackMsiUrl;
+                }
+            }
+
+            if (releaseRoot.TryGetProperty("html_url", out JsonElement htmlUrlEl))
+            {
+                string? htmlUrl = htmlUrlEl.GetString();
+                if (!string.IsNullOrWhiteSpace(htmlUrl))
+                {
+                    return htmlUrl;
+                }
+            }
+
+            return ReleasesPageUrl;
         }
 
         private static Version NormalizeThreePart(Version v)

@@ -85,8 +85,8 @@
                               Click="AutoUpdateCheckMenu_Click" />
                     <MenuItem Header="Summon Back to Corner"
                               Click="ResetPositionMenuItem_Click" />
-                    <MenuItem Header="Get Latest Version"
-                              Click="GetLatestVersionMenuItem_Click" />
+                    <MenuItem Header="Check for Updates"
+                              Click="CheckForUpdatesMenuItem_Click" />
                     <MenuItem x:Name="VersionInfoMenu"
                               Header="PaperClip"
                               IsEnabled="False" />

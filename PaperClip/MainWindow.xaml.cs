@@ -58,8 +58,11 @@ namespace PaperClip
         // Polite update check state (only opens installer URL in browser if user accepts!)
         private DispatcherTimer? _updateCheckTimer;
         private Version? _availableUpdateVersion;
+        private string? _availableUpdateDownloadUrl;
         private Version? _lastPromptedUpdateVersion;
         private bool _activeUpdatePrompt;
+        private bool _activeOfflineReleasesPrompt;
+        private bool _isManualUpdateCheckInProgress;
 
         // DPI-exact window drag state
         private bool _isDragging;
@@ -215,7 +218,7 @@ namespace PaperClip
             _trayManager.LaunchWithWindowsToggled += (_, launch) => Dispatcher.Invoke(() => ApplyLaunchWithWindows(launch));
             _trayManager.AutoUpdateCheckToggled += (_, enabled) => Dispatcher.Invoke(() => ApplyAutoUpdateCheck(enabled));
             _trayManager.ResetPositionRequested += (_, _) => Dispatcher.Invoke(PositionInBottomRightCorner);
-            _trayManager.GetLatestVersionRequested += (_, _) => Dispatcher.Invoke(UpdateChecker.OpenInstallerInBrowser);
+            _trayManager.CheckForUpdatesRequested += (_, _) => Dispatcher.Invoke(() => _ = CheckForUpdatesManuallyAsync());
             _trayManager.ExitRequested += (_, _) => Dispatcher.Invoke(Close);
 
             VersionInfoMenu.Header = $"PaperClip v{UpdateChecker.GetCurrentVersion()}";
@@ -494,6 +497,7 @@ namespace PaperClip
         {
             SetMainWindowActivatableInternal(false);
             _activeUpdatePrompt = false;
+            _activeOfflineReleasesPrompt = false;
             _onTapComplete = null;
             _activeModule = null;
             _promptOwnerModule = null;
@@ -885,10 +889,100 @@ namespace PaperClip
                 return;
             }
 
-            Version? newer = await UpdateChecker.CheckForNewerVersionAsync();
-            if (newer != null && _settings.CheckForUpdatesAutomatically)
+            UpdateCheckResult result = await UpdateChecker.CheckReleaseAsync();
+            if (result.Status == UpdateCheckStatus.UpdateAvailable &&
+                result.LatestVersion != null &&
+                _settings.CheckForUpdatesAutomatically)
             {
-                _availableUpdateVersion = newer;
+                _availableUpdateVersion = result.LatestVersion;
+                _availableUpdateDownloadUrl = result.DownloadUrl;
+            }
+        }
+
+        private async Task CheckForUpdatesManuallyAsync()
+        {
+            if (_isManualUpdateCheckInProgress || _phase == HostPhase.RunningModalPrank)
+            {
+                return;
+            }
+
+            _isManualUpdateCheckInProgress = true;
+            try
+            {
+                if (_activeModule != null && _context != null)
+                {
+                    _activeModule.Stop(_context);
+                    _activeModule = null;
+                }
+
+                _promptOwnerModule = null;
+                _activeUpdatePrompt = false;
+                _activeOfflineReleasesPrompt = false;
+                _ambientHabitRunner.Cancel(ClippyRig);
+                _sounds.StopAll();
+                ResetClippyPropsInternal();
+                ClippyRig.IsSleeping = false;
+                ClippyRig.SetBouncePose(0.0, 1.0);
+                if (Visibility != Visibility.Visible)
+                {
+                    Visibility = Visibility.Visible;
+                }
+                ClampClippyInsideVisibleMonitors();
+                EnsureBubbleOnScreenInternal();
+
+                ClippyRig.Expression = ClippyExpression.Curious;
+                _sounds.PlayBubblePop();
+                SpeechBubble.ShowQuip(
+                    "Checking GitHub to see if there's a newer version of PaperClip...",
+                    showButton: false);
+                _phase = HostPhase.ShowingPrompt;
+                _promptTimeoutSeconds = 12.0;
+                _phaseElapsed = 0.0;
+
+                UpdateCheckResult result = await UpdateChecker.CheckReleaseAsync();
+
+                if (_phase == HostPhase.RunningModalPrank)
+                {
+                    return;
+                }
+
+                if (result.Status == UpdateCheckStatus.UpdateAvailable && result.LatestVersion != null)
+                {
+                    _availableUpdateVersion = result.LatestVersion;
+                    _availableUpdateDownloadUrl = result.DownloadUrl;
+                    _lastPromptedUpdateVersion = result.LatestVersion;
+                    ShowUpdateAvailableBubble();
+                }
+                else if (result.Status == UpdateCheckStatus.UpToDate)
+                {
+                    _availableUpdateVersion = null;
+                    ClippyRig.Expression = ClippyExpression.EagerHelpful;
+                    ShowFollowUpQuipInternal(
+                        $"You're already up to date! (Running PaperClip v{result.CurrentVersion})",
+                        "Awesome",
+                        -1.0);
+                }
+                else
+                {
+                    EnsureBubbleOnScreenInternal();
+                    _activeOfflineReleasesPrompt = true;
+                    ClippyRig.Expression = ClippyExpression.Skeptical;
+                    _sounds.PlayBubblePop();
+                    SpeechBubble.ShowPrompt(
+                        "Hmm, I couldn't reach GitHub right now to check the latest version!",
+                        "Would you like to open the GitHub Releases page in your browser instead?",
+                        "Yes, open GitHub Releases",
+                        "No thanks",
+                        "Cancel",
+                        showCancelButton: false);
+                    _promptTimeoutSeconds = 20.0;
+                    _phase = HostPhase.ShowingPrompt;
+                    _phaseElapsed = 0.0;
+                }
+            }
+            finally
+            {
+                _isManualUpdateCheckInProgress = false;
             }
         }
 
@@ -896,6 +990,7 @@ namespace PaperClip
         {
             EnsureBubbleOnScreenInternal();
             _activeUpdatePrompt = true;
+            _activeOfflineReleasesPrompt = false;
             Version current = UpdateChecker.GetCurrentVersion();
             Version latest = _availableUpdateVersion ?? current;
 
@@ -903,8 +998,8 @@ namespace PaperClip
             _sounds.PlayBubblePop();
             SpeechBubble.ShowPrompt(
                 $"Ooh, shiny new update!! PaperClip v{latest} is available (you're running v{current}) — packed with fresh annoyances!",
-                "Would you like to open the download link in your browser?",
-                "Yes, open installer download in browser",
+                "Would you like to download the latest installer now?",
+                "Yes, download the latest version",
                 "Not right now, maybe later",
                 "Cancel",
                 showCancelButton: true);
@@ -922,13 +1017,24 @@ namespace PaperClip
                 _activeUpdatePrompt = false;
                 if (choice == BubbleResponseChoice.AcceptHelp)
                 {
-                    UpdateChecker.OpenInstallerInBrowser();
+                    UpdateChecker.OpenDownloadInBrowser(_availableUpdateDownloadUrl);
                     ClippyRig.Expression = ClippyExpression.EagerHelpful;
                     ShowFollowUpQuipInternal(
-                        "Opening the download link in your browser now! Just run the installer whenever you're ready to upgrade!",
+                        "Downloading the latest PaperClipSetup.exe in your browser now! Just run it whenever you're ready to upgrade!",
                         "Awesome",
                         -1.0);
                     return;
+                }
+                DismissAndReturnIdleInternal();
+                return;
+            }
+
+            if (_activeOfflineReleasesPrompt)
+            {
+                _activeOfflineReleasesPrompt = false;
+                if (choice == BubbleResponseChoice.AcceptHelp)
+                {
+                    UpdateChecker.OpenDownloadInBrowser(UpdateChecker.ReleasesPageUrl);
                 }
                 DismissAndReturnIdleInternal();
                 return;
@@ -1204,7 +1310,7 @@ namespace PaperClip
         }
 
         private void ResetPositionMenuItem_Click(object sender, RoutedEventArgs e) => PositionInBottomRightCorner();
-        private void GetLatestVersionMenuItem_Click(object sender, RoutedEventArgs e) => UpdateChecker.OpenInstallerInBrowser();
+        private void CheckForUpdatesMenuItem_Click(object sender, RoutedEventArgs e) => _ = CheckForUpdatesManuallyAsync();
         private void ExitMenuItem_Click(object sender, RoutedEventArgs e) => Close();
     }
 }
