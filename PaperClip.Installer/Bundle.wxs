@@ -14,12 +14,16 @@
     <BootstrapperApplication>
       <bal:WixStandardBootstrapperApplication
           Theme="rtfLargeLicense"
+          ThemeFile="..\RtfLargeTheme.xml"
           LicenseFile="..\License.rtf"
           LogoFile="..\logo.png"
           ShowVersion="yes"
           SuppressOptionsUI="yes"
           LaunchTarget="[ProgramFiles64Folder]PaperClip\PaperClip.exe"
           LaunchWorkingFolder="[ProgramFiles64Folder]PaperClip" />
+      <Payload Name="clippy.ico"
+               SourceFile="..\..\PaperClip\Assets\clippy.ico"
+               Compressed="yes" />
     </BootstrapperApplication>
 
     <!-- Detect whether any Microsoft .NET 10.x Windows Desktop Runtime (x64) is already installed -->

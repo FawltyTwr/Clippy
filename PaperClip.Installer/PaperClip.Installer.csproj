@@ -16,6 +16,7 @@
     <None Include="Bundle.wxs" />
     <None Include="DotNet10DesktopPayload.wxs" />
     <None Include="Package.wxs" />
+    <None Include="RtfLargeTheme.xml" />
     <None Include="License.rtf" />
     <None Include="logo.png" />
   </ItemGroup>

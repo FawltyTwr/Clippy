@@ -17,9 +17,9 @@
     <Company>FawltyTwr</Company>
     <Description>Nostalgic animated paperclip desktop overlay entertainment application</Description>
     <Copyright>Copyright (c) 2026 FawltyTwr. Licensed under GNU GPLv3.</Copyright>
-    <Version>1.0.39</Version>
-    <AssemblyVersion>1.0.39.0</AssemblyVersion>
-    <FileVersion>1.0.39.0</FileVersion>
+    <Version>1.0.40</Version>
+    <AssemblyVersion>1.0.40.0</AssemblyVersion>
+    <FileVersion>1.0.40.0</FileVersion>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
