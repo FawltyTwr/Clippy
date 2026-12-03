@@ -41,8 +41,9 @@
 # image files are treated as binary by default.
 ###############################################################################
 #*.jpg   binary
-#*.png   binary
-#*.gif   binary
+*.png    binary
+*.gif    binary
+*.ico    binary
 
 ###############################################################################
 # diff behavior for common document formats

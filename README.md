@@ -4,6 +4,10 @@ A nostalgic, wildly over-engineered, 100% harmless animated paperclip desktop co
 
 > **Disclaimer:** PaperClip is an independent parody / novelty entertainment project and is **not** affiliated with, endorsed by, or associated with Microsoft Corporation.
 
+| Full-Screen Chaos (*Cigar Screen-Fire*) | Silent Corner Fidget (*Stratocaster Solo*) |
+| :---: | :---: |
+| <img src="docs/Clippy2.gif" alt="Clippy lighting a cigar and setting the desktop screen on fire" height="240" /> | <img src="docs/Clippy1.gif" alt="Clippy shredding a Surf Green Stratocaster electric guitar on his yellow notepad" height="240" /> |
+
 ---
 
 ## Download & Install
